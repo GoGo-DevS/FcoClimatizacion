@@ -75,6 +75,31 @@
       Para ambientes de más de 60 m² o para climatizar varias piezas, el cálculo se
       hace en la visita.
     </p>
+
+    {% comment %}
+      16-11-2026: el llamado va DONDE se lee la tabla. Del 08 al 14-11 la guia
+      tuvo 3.724 impresiones y 9 clics; quien entra por "tabla btu por m2" lee
+      la tabla y se va, y hasta ahora el siguiente paso (instalacion, cierre)
+      quedaba varias pantallas mas abajo. Solo dice lo que el sitio ya afirma:
+      la cotizacion del equipo con la instalacion, las zonas con pagina y la
+      cobertura nacional del 16-10. Sin precios ni plazos.
+    {% endcomment %}
+    <aside class="cta-guia mt-4 p-4 rounded-4 bg-light border" aria-label="Cotizar la instalación">
+      <p class="h5 fw-bold mb-2">¿Ya tienes los metros cuadrados?</p>
+      <p class="mb-3">
+        Escríbenos con los m² y tu comuna, y te cotizamos el equipo junto con la
+        instalación.
+      </p>
+      <div class="d-flex flex-column flex-sm-row gap-2 align-items-sm-center">
+        <a class="btn btn-success btn-press" target="_blank" rel="noopener"
+           data-cta="guia_btu_tabla" href="{{ whatsapp_guia }}">Cotizar por WhatsApp</a>
+        <a class="enlace-flecha ms-sm-2" href="{% url 'services:detail' 'instalacion-aire-acondicionado' %}">Qué incluye la instalación</a>
+      </div>
+      <p class="small text-secondary mt-3 mb-0">
+        Atendemos {% for nombre, ruta in zonas_guia %}<a href="{{ ruta }}">{{ nombre }}</a>{% if forloop.revcounter == 2 %} y {% elif not forloop.last %}, {% endif %}{% endfor %}.
+        {{ cobertura_nacional }}
+      </p>
+    </aside>
   </section>
 
   <section class="mt-5" aria-labelledby="tabla-equipo">

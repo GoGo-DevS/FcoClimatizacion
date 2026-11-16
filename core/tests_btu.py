@@ -221,3 +221,61 @@ class EnlacesHaciaLaGuiaTests(TestCase):
         html = self.client.get("/").content.decode()
         self.assertIn('id="btnCalc"', html)
         self.assertIn("¿Qué capacidad necesito?", html)
+
+
+class LlamadoDespuesDeLaTablaTests(TestCase):
+    """16-11-2026: quien entra por "tabla btu por m2" lee la tabla y se va.
+    El llamado a cotizar va justo despues de la tabla, lleva a un servicio que
+    existe y a las zonas confirmadas, y se mide sin datos personales."""
+
+    def setUp(self):
+        self.html = self.client.get(RUTA).content.decode()
+        self.bloque = self.html.split('class="cta-guia', 1)[1].split("</aside>", 1)[0]
+
+    def test_va_entre_la_tabla_y_la_tabla_al_reves(self):
+        tabla_m2 = self.html.index('id="tabla-m2"')
+        llamado = self.html.index('class="cta-guia')
+        al_reves = self.html.index('id="tabla-equipo"')
+        self.assertLess(tabla_m2, llamado)
+        self.assertLess(llamado, al_reves)
+        self.assertLess(self.html.index("</table>", tabla_m2), llamado)
+
+    def test_el_whatsapp_es_el_del_negocio_y_dice_de_donde_viene(self):
+        enlace = re.search(r'<a\b[^>]*data-cta="guia_btu_tabla"[^>]*>', self.bloque)
+        self.assertIsNotNone(enlace, "el boton de WhatsApp no tiene su data-cta")
+        href = html_lib.unescape(re.search(r'href="([^"]+)"', enlace.group(0)).group(1))
+        numero = settings.WHATSAPP_PHONE.replace("+", "").replace(" ", "")
+        self.assertTrue(href.startswith(f"https://wa.me/{numero}?text="), href)
+        self.assertIn("tabla%20de%20BTU", href)
+
+    def test_lleva_a_la_instalacion(self):
+        self.assertIn('href="/servicios/instalacion-aire-acondicionado/"', self.bloque)
+
+    def test_nombra_solo_las_zonas_confirmadas_y_enlaza_su_pagina(self):
+        from core import zonas
+        for z in zonas.ZONAS:
+            self.assertIn(f'href="{zonas.ruta(z)}">{z["nombre"]}</a>', self.bloque)
+        # ninguna comuna sin pagina (sin confirmar) aparece en el llamado
+        con_pagina = {z["nombre"] for z in zonas.ZONAS}
+        for comuna in seo.COMUNAS:
+            if comuna not in con_pagina:
+                self.assertNotIn(comuna, self.bloque)
+        self.assertIn(seo.COBERTURA_NACIONAL, self.bloque)
+
+    def test_sin_precios_ni_plazos(self):
+        self.assertNotRegex(self.bloque, r"\$\s?\d")
+        for palabra in ("horas", "días", "gratis", "garantía de", "desde $"):
+            self.assertNotIn(palabra, self.bloque)
+
+    def test_ningun_enlace_interno_de_la_guia_lleva_a_una_pagina_que_no_existe(self):
+        """Pedido del handoff del 16-11: un CTA a un 404 no se nota hasta que
+        alguien lo aprieta. Cada enlace interno de <main> responde 200."""
+        principal = self.html.split("<main", 1)[1].split("</main>", 1)[0]
+        internos = sorted({h.split("#", 1)[0] for h in re.findall(r'href="(/[^"]*)"', principal)
+                           if not h.startswith("/static/")} - {""})
+        self.assertIn("/servicios/instalacion-aire-acondicionado/", internos)
+        for url in internos:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        # y las anclas de la misma pagina existen
+        for ancla in set(re.findall(r'href="#([^"]+)"', principal)):
+            self.assertIn(f'id="{ancla}"', self.html, ancla)

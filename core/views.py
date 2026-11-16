@@ -112,6 +112,12 @@ def cuantos_btu(request):
         # Lo que sigue despues de saber la capacidad: guia -> servicios.
         "siguientes": [catalogo.servicio("instalacion-aire-acondicionado"),
                        catalogo.servicio("venta-equipos-climatizacion")],
+        # 16-11: el llamado que va justo despues de la tabla. El mensaje dice
+        # de donde viene, asi Francisco lo sabe aunque GA4 este bloqueado.
+        "whatsapp_guia": seo.whatsapp_url(btu.MENSAJE_WHATSAPP),
+        # Las zonas con pagina propia (solo las confirmadas): una nueva en
+        # core/zonas.py aparece sola en el llamado.
+        "zonas_guia": [(z["nombre"], zonas.ruta(z)) for z in zonas.ZONAS],
         # Busqueda nacional e informativa: sin comuna en el titulo.
         "meta_title": btu.TITULO,
         "meta_description": btu.meta(),

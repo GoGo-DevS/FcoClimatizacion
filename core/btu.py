@@ -44,6 +44,12 @@ BTU_POR_M2 = 600              # la base de la formula (capacidad.js: m2 * 600)
 # ajuste por sol directo o personas, la tabla al reves y la calculadora.
 TITULO = "Tabla de BTU por m²: ¿cuántos BTU necesito? | FCO"
 
+# El mensaje del WhatsApp que va despues de la tabla (16-11-2026). Dice de
+# donde viene para que Francisco sepa que la guia le trajo el contacto, aunque
+# la persona tenga bloqueado Analytics. No lleva datos de quien escribe.
+MENSAJE_WHATSAPP = ("Hola, vi la tabla de BTU y quiero cotizar un aire "
+                    "acondicionado con instalación.")
+
 # Las piezas que mas se buscan (autocompletado), con su etiqueta.
 FILAS_M2 = [
     (9, "pieza de 3 x 3 m"),
