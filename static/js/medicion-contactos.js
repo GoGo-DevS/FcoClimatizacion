@@ -18,6 +18,22 @@
     window.gtag('event', nombre, datos || {});
   }
 
+  /* 16-11-2026: QUE boton fue, no solo en que pagina. La guia de BTU tiene
+     seis enlaces a WhatsApp (menu, calculadora, cierre, pie, flotante...) y con
+     la pagina sola no se sabe cual convierte. Cada boton lleva data-cta con
+     una etiqueta FIJA escrita en la plantilla ("calculadora", "cta_final").
+     Nunca se manda el href ni el texto del mensaje: el de la calculadora
+     lleva los m2 que escribio la persona. Y solo pasan etiquetas cortas en
+     minusculas, para que nadie meta por error un dato personal. */
+  var CTA_VALIDA = /^[a-z0-9_]{1,40}$/;
+
+  function datosDe(a, donde) {
+    var datos = { ubicacion: donde };
+    var cta = a.getAttribute('data-cta');
+    if (cta && CTA_VALIDA.test(cta)) datos.cta = cta;
+    return datos;
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
@@ -25,13 +41,13 @@
     var donde = window.location.pathname;
 
     if (/(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)/i.test(href)) {
-      medir('contacto_whatsapp', { ubicacion: donde });
+      medir('contacto_whatsapp', datosDe(a, donde));
     } else if (href.indexOf('tel:') === 0) {
-      medir('contacto_telefono', { ubicacion: donde });
+      medir('contacto_telefono', datosDe(a, donde));
     } else if (href.indexOf('mailto:') === 0) {
-      medir('contacto_email', { ubicacion: donde });
+      medir('contacto_email', datosDe(a, donde));
     } else if (/instagram\.com/i.test(href)) {
-      medir('click_instagram', { ubicacion: donde });
+      medir('click_instagram', datosDe(a, donde));
     }
   }, true);   // fase de captura: cuenta aunque otro script detenga el evento
 

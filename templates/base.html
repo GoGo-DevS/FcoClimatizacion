@@ -111,7 +111,7 @@
           <a class="nav-link nav-main-link {% if '/servicios/' in request.path %}active{% endif %}" href="/servicios/">Servicios</a>
         </li>
         <li class="nav-item">
-          <a class="btn btn-success btn-sm btn-press nav-cta-primary" target="_blank"
+          <a class="btn btn-success btn-sm btn-press nav-cta-primary" target="_blank" data-cta="menu"
              href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola%20quiero%20cotizar%20aire%20acondicionado.">
              WhatsApp
           </a>
@@ -145,7 +145,7 @@
              alt="FCO Climatización" class="footer-logo mb-3"
              width="820" height="270" loading="lazy" decoding="async">
         <p class="text-muted mb-3">Instalación, mantención y soporte técnico en climatización.</p>
-        <a class="btn btn-success btn-press" target="_blank" href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola%20quiero%20cotizar%20aire%20acondicionado.">WhatsApp directo</a>
+        <a class="btn btn-success btn-press" target="_blank" data-cta="pie" href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola%20quiero%20cotizar%20aire%20acondicionado.">WhatsApp directo</a>
       </div>
       <div class="col-sm-6 col-lg-3">
         <h3 class="h6 fw-semibold mb-2">Servicios</h3>
@@ -161,7 +161,7 @@
           <li><a href="/cuantos-btu-necesito/">¿Cuántos BTU necesito?</a></li>
           <li><a href="/">Inicio</a></li>
           <li><a href="/trabajos/">Trabajos</a></li>
-          <li><a target="_blank" href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola%20quiero%20cotizar%20aire%20acondicionado.">WhatsApp</a></li>
+          <li><a target="_blank" data-cta="pie" href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola%20quiero%20cotizar%20aire%20acondicionado.">WhatsApp</a></li>
         </ul>
       </div>
       <div class="col-sm-6 col-lg-4">
@@ -181,7 +181,7 @@
 
 {% block flotante %}
 <!-- WhatsApp flotante -->
-<a target="_blank"
+<a target="_blank" data-cta="flotante"
    href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola%20quiero%20cotizar%20aire%20acondicionado."
    class="wa-float btn btn-success rounded-pill shadow btn-press">
   WhatsApp
