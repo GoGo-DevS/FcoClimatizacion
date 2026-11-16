@@ -47,16 +47,40 @@ class PaginaBtuTests(TestCase):
         self.assertEqual(self.r.status_code, 200)
 
     def test_titulo_h1_y_meta_con_la_palabra_que_se_busca(self):
+        """16-11: las tres busquedas con mas impresiones son "btu por m2",
+        "tabla btu por m2" y "cuantos btu necesito para 20 metros cuadrados"."""
         titulo, meta, h1s = _partes(self.html)
-        self.assertIn("¿Cuántos BTU necesito?", titulo)
-        self.assertIn("metros cuadrados", titulo)
+        self.assertIn("Tabla de BTU por m²", titulo)
+        self.assertIn("cuántos BTU necesito", titulo)
         self.assertLessEqual(len(titulo), 60, titulo)
         self.assertNotIn("Santiago", titulo)
         self.assertEqual(len(h1s), 1)
         self.assertIn("Cuántos BTU necesito", h1s[0])
-        self.assertIn("BTU por metro cuadrado", meta)
-        self.assertIn("12.000 BTU hasta 20 m²", meta)
-        self.assertLessEqual(len(meta), 160, meta)
+        self.assertIn("600 BTU por m²", meta)
+        self.assertIn("para 20 m²", meta)
+        self.assertIn("Tabla por metros cuadrados", meta)
+        self.assertLessEqual(len(meta), 155, meta)
+
+    def test_la_meta_no_regala_la_tabla_entera(self):
+        """La meta anterior listaba 9.000 / 12.000 / 18.000 / 24.000 BTU con sus
+        m²: la respuesta quedaba completa en Google y no habia por que entrar."""
+        _, meta, _ = _partes(self.html)
+        self.assertNotIn("hasta 15 m²", meta)
+        self.assertNotIn("24.000 BTU hasta 40 m²", meta)
+
+    def test_las_cifras_de_la_meta_salen_de_la_formula(self):
+        """Si alguien escribe la meta a mano y se equivoca de cifra, falla."""
+        _, meta, _ = _partes(self.html)
+        m = re.search(r"Unos ([\d.]+) BTU por m²: para (\d+) m², ([\d.]+) BTU, o ([\d.]+) con sol directo", meta)
+        self.assertIsNotNone(m, meta)
+        base, m2, normal, sol = m.groups()
+        # la base es la que usa de verdad la calculadora publicada
+        en_el_js = re.search(r"var btu = m2 \* (\d+);", JS.read_text(encoding="utf-8"))
+        self.assertEqual(base, en_el_js.group(1))
+        self.assertEqual(normal, btu.miles(btu.estimar_btu(int(m2))))
+        self.assertEqual(sol, btu.miles(btu.estimar_btu(int(m2), "caluroso")))
+        # y la pagina dice lo mismo en su pregunta de 20 m²
+        self.assertIn(f"Unos {normal} BTU en un ambiente normal", self.html)
 
     def test_canonical_absoluto_a_si_misma(self):
         self.assertIn(f'<link rel="canonical" href="{seo.DOMINIO}{RUTA}"', self.html)

@@ -26,6 +26,23 @@ confirma en la visita. Sin precios (Francisco no los ha confirmado).
 
 TAMANOS = [9000, 12000, 18000, 24000, 30000, 36000, 48000]
 USOS = ("normal", "caluroso", "muchas_personas")
+BTU_POR_M2 = 600              # la base de la formula (capacidad.js: m2 * 600)
+
+# EL TITULO Y LA META (16-11-2026)
+# --------------------------------
+# La guia se indexo el 07-11 y del 08 al 14-11 tuvo 3.724 impresiones en
+# posicion 6,8, pero solo 9 clics (CTR 0,24 %). Las consultas visibles en
+# Search Console, agrupadas: "btu por m2" y variantes 353 impresiones (pos
+# 7,8), "12.000 btu para cuantos metros" 277 (pos 9,3), "cuantos btu para 20 /
+# 40 / 60 m2" 243 (pos 7,7) y "tabla btu por m2" 60 (pos 4,9).
+# El titulo anterior ("¿Cuántos BTU necesito? Tabla por metros cuadrados")
+# no decia "BTU por m²", que es la busqueda mas grande.
+# La meta anterior listaba la tabla entera (9.000 / 12.000 / 18.000 / 24.000):
+# la respuesta quedaba completa en Google, debajo de la respuesta de IA, y no
+# habia motivo para entrar. Ahora da la regla y el caso de 20 m² (la consulta
+# con mas impresiones de ese grupo) y dice lo que solo esta en la pagina: el
+# ajuste por sol directo o personas, la tabla al reves y la calculadora.
+TITULO = "Tabla de BTU por m²: ¿cuántos BTU necesito? | FCO"
 
 # Las piezas que mas se buscan (autocompletado), con su etiqueta.
 FILAS_M2 = [
@@ -51,7 +68,7 @@ KW_POR_BTU = 0.00029307107    # 1 BTU/h = 0,293 W
 def estimar_btu(m2, uso="normal"):
     """Igual que estimarBTU() de capacidad.js, operacion por operacion, para
     que los decimales den lo mismo (Python y JS usan el mismo double)."""
-    btu = m2 * 600
+    btu = m2 * BTU_POR_M2
     if uso == "caluroso":
         btu *= 1.15
     if uso == "muchas_personas":
@@ -120,7 +137,7 @@ def _recomendacion(m2):
 
 
 def resumen():
-    """La respuesta corta que va arriba de todo y en la meta."""
+    """La respuesta corta que va arriba de todo (desde el 16-11 ya no en la meta)."""
     return [(e, m2_maximos(e)) for e in (9000, 12000, 18000, 24000)]
 
 
@@ -132,10 +149,12 @@ def resumen_texto():
 
 
 def meta():
-    """La descripcion de la pagina: la respuesta misma, en 160 caracteres."""
-    partes = [f"{miles(e)} BTU hasta {m2} m²" for e, m2 in resumen()]
-    return ("Tabla de BTU por metro cuadrado: " + ", ".join(partes[:-1]) + " y "
-            + partes[-1] + ". Con calculadora.")
+    """La descripcion de la pagina (155 caracteres como maximo): la regla, el
+    caso de 20 m² y lo que solo esta en la pagina. Las cifras salen de la
+    formula, nunca escritas a mano."""
+    return (f"Unos {BTU_POR_M2} BTU por m²: para 20 m², {miles(estimar_btu(20))} BTU, "
+            f"o {miles(estimar_btu(20, 'caluroso'))} con sol directo. Tabla por metros "
+            "cuadrados, para cuántos m² sirve cada equipo y calculadora.")
 
 
 def preguntas():

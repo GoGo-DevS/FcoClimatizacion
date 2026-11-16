@@ -112,7 +112,7 @@ def cuantos_btu(request):
         "siguientes": [catalogo.servicio("instalacion-aire-acondicionado"),
                        catalogo.servicio("venta-equipos-climatizacion")],
         # Busqueda nacional e informativa: sin comuna en el titulo.
-        "meta_title": "¿Cuántos BTU necesito? Tabla por metros cuadrados | FCO",
+        "meta_title": btu.TITULO,
         "meta_description": btu.meta(),
         "canonical": f"{seo.DOMINIO}{ruta}",
         "schema_extra": [
