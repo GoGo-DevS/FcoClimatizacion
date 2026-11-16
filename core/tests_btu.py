@@ -102,6 +102,29 @@ class PaginaBtuTests(TestCase):
         for pieza in ("3 x 3", "4 x 4", "5 x 5"):
             self.assertIn(pieza, tabla)
 
+    def test_los_supuestos_van_junto_a_la_tabla(self):
+        """16-11: quien busca "tabla btu por m2" lee la tabla y se va. Los
+        supuestos (techo normal; sol, personas, aislacion) tienen que estar
+        ANTES de la tabla, no solo en una seccion de mas abajo."""
+        antes_de_la_tabla = self.html.split('id="tabla-m2"', 1)[1].split("<table", 1)[0]
+        texto = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", antes_de_la_tabla))
+        self.assertIn(f"parte de {btu.BTU_POR_M2} BTU por metro cuadrado", texto)
+        self.assertIn("techo de altura normal", texto)
+        for factor in ("sol directo", "personas", "aislación"):
+            self.assertIn(factor, texto)
+        # lleva a la explicacion, y el ancla existe
+        self.assertIn('href="#que-cambia"', antes_de_la_tabla)
+        self.assertIn('id="que-cambia"', self.html)
+        # la tabla al reves dice que usa lo mismo
+        al_reves = self.html.split('id="tabla-equipo"', 1)[1].split("<table", 1)[0]
+        self.assertIn("mismos supuestos", al_reves)
+
+    def test_los_supuestos_no_inventan_cifras(self):
+        """Ni altura en metros ni porcentajes que la calculadora no aplica."""
+        bloque = self.html.split('class="supuestos-tabla"', 1)[1].split("</p>", 1)[0]
+        self.assertNotRegex(bloque, r"\d+[,.]?\d*\s?m\b")
+        self.assertNotIn("%", bloque)
+
     def test_la_tabla_por_equipo_responde_para_cuantos_metros(self):
         tabla = self.html.split('aria-labelledby="tabla-equipo"', 1)[1].split("</table>", 1)[0]
         self.assertIn("12.000 BTU", tabla)

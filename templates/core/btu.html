@@ -18,7 +18,7 @@
       <span class="kicker">Guía de capacidad</span>
       <h1 class="h2 fw-bold mb-2">¿Cuántos BTU necesito para mi aire acondicionado?</h1>
       <p class="lead-corto">
-        Como referencia, un aire acondicionado split necesita unos 600 BTU por metro
+        Como referencia, un aire acondicionado split necesita unos {{ btu_por_m2 }} BTU por metro
         cuadrado: {{ resumen_texto }}. Si el ambiente recibe sol directo o se juntan
         muchas personas, puede tocar el tamaño siguiente.
       </p>
@@ -35,6 +35,19 @@
 
   <section class="mt-5" aria-labelledby="tabla-m2">
     <h2 id="tabla-m2" class="h4 fw-bold mb-2">Tabla de BTU por metro cuadrado</h2>
+    {% comment %}
+      16-11-2026: los supuestos de la tabla van JUNTO a la tabla. Antes se
+      decian recien en "Que puede cambiar el calculo", mas abajo, y quien
+      llega buscando "tabla btu por m2" lee la tabla y se va. Solo se repite
+      lo que esa seccion ya afirma: sin cifras nuevas (la altura exacta del
+      techo no esta definida y no se inventa).
+    {% endcomment %}
+    <p class="supuestos-tabla">
+      La tabla parte de {{ btu_por_m2 }} BTU por metro cuadrado, con un techo de altura
+      normal. El sol directo y las muchas personas tienen su propia columna; un techo
+      más alto, poca aislación o ventanales grandes suben la cifra
+      (<a href="#que-cambia">qué puede cambiar el cálculo</a>).
+    </p>
     <p>Se redondea al tamaño comercial siguiente: {% for t in tamanos %}{{ t|miles }}{% if not forloop.last %}, {% endif %}{% endfor %} BTU.</p>
     <div class="table-responsive">
       <table class="table table-sm align-middle tabla-btu">
@@ -66,7 +79,7 @@
 
   <section class="mt-5" aria-labelledby="tabla-equipo">
     <h2 id="tabla-equipo" class="h4 fw-bold mb-2">¿Para cuántos metros cuadrados sirve cada equipo?</h2>
-    <p>La misma fórmula leída al revés: los metros cuadrados que cubre cada tamaño de equipo.</p>
+    <p>La misma fórmula leída al revés, con los mismos supuestos: los metros cuadrados que cubre cada tamaño de equipo.</p>
     <div class="table-responsive">
       <table class="table table-sm align-middle tabla-btu">
         <thead>
@@ -95,8 +108,8 @@
 
   <div class="row mt-4">
     <div class="col-lg-8">
-      <h2 class="h4 fw-bold mt-4 mb-2">Qué puede cambiar el cálculo</h2>
-      <p>Los 600 BTU por metro cuadrado suponen un techo de altura normal. Estas cosas suben la capacidad que hace falta:</p>
+      <h2 id="que-cambia" class="h4 fw-bold mt-4 mb-2">Qué puede cambiar el cálculo</h2>
+      <p>Los {{ btu_por_m2 }} BTU por metro cuadrado suponen un techo de altura normal. Estas cosas suben la capacidad que hace falta:</p>
       <ul class="lista-punto">
         <li>Sol directo: una pieza con ventanas al norte o al poniente se calienta más en la tarde. La calculadora le suma un 15&nbsp;%.</li>
         <li>Muchas personas o equipos encendidos, como computadores o una cocina cerca: todos suman calor. La calculadora le suma un 20&nbsp;%.</li>

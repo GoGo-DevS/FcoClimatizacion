@@ -104,6 +104,7 @@ def cuantos_btu(request):
     preguntas = btu.preguntas()
     return render(request, "core/btu.html", {
         "resumen_texto": btu.resumen_texto(),
+        "btu_por_m2": btu.BTU_POR_M2,
         "tamanos": btu.TAMANOS,
         "tabla_m2": btu.tabla_por_m2(),
         "tabla_equipo": btu.tabla_por_equipo(),
