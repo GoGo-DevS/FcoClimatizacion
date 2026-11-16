@@ -60,22 +60,28 @@
     </div>
 
     {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    {% comment %}
+      La pagina 1 se enlaza como /trabajos/ y nunca como ?page=1: son la misma
+      pagina, y cada enlace a ?page=1 le mostraba a Google una URL duplicada
+      (jev-seo JEV-004, 16-11-2026).
+    {% endcomment %}
+    {% url 'projects:list' as lista %}
     <nav aria-label="Paginacion de trabajos" class="mt-4 mt-md-5 reveal" data-reveal-delay="2">
       <ul class="pagination pagination-modern justify-content-center mb-0 flex-wrap">
         <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
-          <a class="page-link" href="?page={% if page_obj.has_previous %}{{ page_obj.previous_page_number }}{% else %}1{% endif %}">Anterior</a>
+          <a class="page-link" href="{{ lista }}{% if page_obj.has_previous and page_obj.previous_page_number > 1 %}?page={{ page_obj.previous_page_number }}{% endif %}">Anterior</a>
         </li>
 
         {% for num in page_obj.paginator.page_range %}
           {% if num == page_obj.number %}
             <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
           {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
-            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            <li class="page-item"><a class="page-link" href="{{ lista }}{% if num > 1 %}?page={{ num }}{% endif %}">{{ num }}</a></li>
           {% endif %}
         {% endfor %}
 
         <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
-          <a class="page-link" href="?page={% if page_obj.has_next %}{{ page_obj.next_page_number }}{% else %}{{ page_obj.paginator.num_pages }}{% endif %}">Siguiente</a>
+          <a class="page-link" href="{{ lista }}?page={% if page_obj.has_next %}{{ page_obj.next_page_number }}{% else %}{{ page_obj.paginator.num_pages }}{% endif %}">Siguiente</a>
         </li>
       </ul>
     </nav>
