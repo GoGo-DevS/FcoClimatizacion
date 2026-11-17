@@ -23,6 +23,13 @@
    blanca solo se veia sobre el hero oscuro. Los copos medianos tienen la forma
    del copo del logo (seis brazos con punta redonda) y los grandes, ramitas.
 
+   v2.1 (17-11, "que no quede pesada ni afecte el SEO"): la misma nieve con
+   menos costo. Canvas a 1x (en un celular retina pintaba 4 veces los
+   pixeles), 90 copos como tope (antes 120), 30 cuadros por segundo (antes
+   60), congelada mientras la persona hace scroll, sin rehacer el canvas por
+   la barra del celular, y arranca 1,2 s despues de "load" para no competir
+   con el primer pintado ni con el LCP.
+
    Se prueba con node: static/js/navidad.test.mjs (lo corre core/tests_navidad.py).
    =========================================================================== */
 (function () {
@@ -31,6 +38,15 @@
   // Hora de Chile: UTC-3 entre septiembre y abril, asi que toda la ventana es
   // -03:00. El fin es exclusivo: hasta el 26-12 a las 23:59:59.
   var VENTANA = { inicio: "2026-11-16T00:00:00-03:00", fin: "2026-12-27T00:00:00-03:00" };
+
+  // La nieve espera esto despues de "load": la portada y su imagen principal
+  // (lo que Google mide como LCP) se pintan primero, sin el canvas al lado.
+  var ESPERA_MS = 1200;
+  // 30 cuadros por segundo: se dibuja uno si y uno no a 60 Hz (y uno de cada
+  // cuatro a 120 Hz). El margen de 5 ms absorbe el vaiven del reloj.
+  var CUADRO_MS = 1000 / 30 - 5;
+  // Mientras haya scroll y hasta 160 ms despues, la nieve no se redibuja.
+  var PAUSA_SCROLL_MS = 160;
 
   var raiz = document.documentElement;
   if (!raiz.classList.contains("tema-navidad")) return;
@@ -42,7 +58,20 @@
   // queda). Nunca quitar este respeto "para que se vea": a algunas personas
   // el movimiento les da mareo o migrana.
   var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!quieto) nevar();
+  if (!quieto) despuesDeCargar(nevar);
+
+  // La nieve es adorno: nada de ella (ni el canvas) existe hasta que la pagina
+  // termino de cargar, pasaron 1,2 s y el navegador tiene un momento libre.
+  function despuesDeCargar(fn) {
+    function luego() {
+      window.setTimeout(function () {
+        if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1000 });
+        else fn();
+      }, ESPERA_MS);
+    }
+    if (document.readyState === "complete") luego();
+    else window.addEventListener("load", luego);
+  }
 
   function nevar() {
     var lienzo = document.createElement("canvas");
@@ -60,29 +89,35 @@
     // los azules sobre el fondo blanco.
     var COLORES = ["255,255,255", "220,235,255", "169,203,255", "127,178,255", "92,155,255"];
     var copos = [];
-    var ancho = 0, alto = 0, escala = 1, corriendo = false, ultimo = 0;
+    var ancho = 0, alto = 0, op = 1;
+    var corriendo = false, pedido = 0, ultimo = 0, acumulado = 0, congeladaHasta = 0, pintado = false;
 
+    // Devuelve true si tuvo que rehacer el canvas.
     function medir() {
       var nuevoAncho = document.documentElement.clientWidth || window.innerWidth;
       var nuevoAlto = window.innerHeight;
       // En el celular la barra de direcciones aparece y desaparece al hacer
-      // scroll y dispara "resize" a cada rato. Redimensionar el canvas ahi
-      // borra y reserva memoria en pleno scroll: se ignora si solo cambio un
-      // poco el alto.
-      if (nuevoAncho === ancho && Math.abs(nuevoAlto - alto) < 160) return;
+      // scroll y dispara "resize" a cada rato. Asignar lienzo.width/height
+      // borra el canvas y pide memoria nueva a la GPU en pleno scroll. Si el
+      // ancho es el mismo y el alto nuevo cabe en el canvas que ya hay, no se
+      // toca (un canvas fijo que sobra por abajo no se ve). Solo se agranda
+      // si el alto crece, y eso pasa una vez: despues ya cabe.
+      if (nuevoAncho === ancho && nuevoAlto <= alto) return false;
       ancho = nuevoAncho;
       alto = nuevoAlto;
-      escala = Math.min(window.devicePixelRatio || 1, 2);
-      lienzo.width = Math.round(ancho * escala);
-      lienzo.height = Math.round(alto * escala);
+      // Resolucion 1x, sin multiplicar por devicePixelRatio: con densidad 2
+      // eran 780 x 1688 pixeles por cuadro en un celular. Los copos son
+      // chicos y van en movimiento: a 1x se ven igual.
+      lienzo.width = ancho;
+      lienzo.height = alto;
       lienzo.style.width = ancho + "px";
       lienzo.style.height = alto + "px";
-      ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      // v2: bastante mas nieve que la v1 (18 a 56), con techo para que un PC
-      // grande no dibuje cientos de copos.
-      var cuantos = Math.round(Math.min(120, Math.max(40, ancho / 13)));
+      // Tope de copos: 1920 px -> 90, 1366 -> 76, 390 -> 28 (la v2 tenia 120
+      // y 40). Sigue nevando harto y cada cuadro cuesta menos.
+      var cuantos = Math.round(Math.min(90, Math.max(28, ancho / 18)));
       while (copos.length < cuantos) copos.push(nuevo(true));
       copos.length = cuantos;
+      return true;
     }
 
     function nuevo(enCualquierAltura) {
@@ -146,27 +181,22 @@
       ctx.stroke();
     }
 
-    // La nieve es para la llegada: se desvanece al bajar y se detiene del todo
-    // cuando ya no se ve, para no gastar bateria mientras alguien lee.
-    function opacidad() {
-      return Math.max(0, 1 - (window.scrollY || 0) / (alto * 1.1 || 1));
-    }
-
-    function cuadro(t) {
-      if (!corriendo) return;
-      var dt = Math.min(0.05, ((t - ultimo) / 1000) || 0);
-      ultimo = t;
-      var op = opacidad();
-      lienzo.style.opacity = op.toFixed(3);
-      if (op <= 0) { corriendo = false; ctx.clearRect(0, 0, ancho, alto); return; }
-      ctx.clearRect(0, 0, ancho, alto);
-      ctx.lineCap = "round";
+    function avanzar(dt) {
       for (var i = 0; i < copos.length; i++) {
         var c = copos[i];
         c.y += c.v * dt;
         c.fase += dt * 0.9;
         c.giro += dt * c.vgiro;
-        if (c.y > alto + 14) { copos[i] = nuevo(false); continue; }
+        if (c.y > alto + 14) copos[i] = nuevo(false);
+      }
+    }
+
+    function dibujar() {
+      pintado = true;
+      ctx.clearRect(0, 0, ancho, alto);
+      ctx.lineCap = "round";
+      for (var i = 0; i < copos.length; i++) {
+        var c = copos[i];
         var x = c.x + Math.sin(c.fase) * c.vaiven;
         var tinta = "rgba(" + c.color + "," + c.a + ")";
         ctx.fillStyle = tinta;
@@ -183,20 +213,65 @@
           copoGrande(x, c.y, c.r, c.giro);
         }
       }
-      window.requestAnimationFrame(cuadro);
+    }
+
+    // La nieve es para la llegada: se desvanece al bajar y se detiene del todo
+    // cuando ya no se ve, para no gastar bateria mientras alguien lee. La
+    // opacidad se calcula en el evento de scroll, no en cada cuadro.
+    function aplicarOpacidad() {
+      op = Math.max(0, 1 - (window.scrollY || 0) / (alto * 1.1 || 1));
+      lienzo.style.opacity = op.toFixed(3);
+    }
+
+    function cuadro(t) {
+      pedido = 0;
+      if (!corriendo) return;
+      pedido = window.requestAnimationFrame(cuadro);
+      var paso = Math.max(0, t - ultimo);
+      ultimo = t;
+      // Congelada durante el scroll: ni se mueve ni se redibuja hasta 160 ms
+      // despues del ultimo evento. El scroll era justo donde se sentia lenta.
+      if (t < congeladaHasta) { acumulado = 0; return; }
+      acumulado += paso;
+      if (acumulado < CUADRO_MS) return;
+      avanzar(Math.min(0.05, acumulado / 1000));
+      acumulado = 0;
+      dibujar();
     }
 
     function arrancar() {
-      if (corriendo || document.hidden || opacidad() <= 0) return;
+      if (corriendo || document.hidden || op <= 0) return;
       corriendo = true;
       ultimo = performance.now();
-      window.requestAnimationFrame(cuadro);
+      acumulado = 0;
+      // Si la pagina se abrio ya scrolleada, al volver arriba hay copos que
+      // mostrar aunque la nieve siga congelada por el scroll.
+      if (!pintado) dibujar();
+      // Un solo cuadro pendiente a la vez, aunque se detenga y vuelva rapido.
+      if (!pedido) pedido = window.requestAnimationFrame(cuadro);
+    }
+
+    function alHacerScroll() {
+      congeladaHasta = performance.now() + PAUSA_SCROLL_MS;
+      aplicarOpacidad();
+      // Al apagarse no se borra: el ultimo cuadro queda con opacidad 0 y, al
+      // volver arriba, reaparece donde estaba en vez de un canvas vacio.
+      if (op <= 0) corriendo = false; else arrancar();
+    }
+
+    function alCambiarTamano() {
+      if (!medir()) return;
+      aplicarOpacidad();
+      // Rehacer el canvas lo deja en blanco: se repinta una vez en el mismo
+      // lugar (sin mover la nieve, por si esta congelada por el scroll).
+      if (op > 0) dibujar();
     }
 
     medir();
+    aplicarOpacidad();
     arrancar();
-    window.addEventListener("resize", medir, { passive: true });
-    window.addEventListener("scroll", arrancar, { passive: true });
+    window.addEventListener("resize", alCambiarTamano, { passive: true });
+    window.addEventListener("scroll", alHacerScroll, { passive: true });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) corriendo = false; else arrancar();
     });
