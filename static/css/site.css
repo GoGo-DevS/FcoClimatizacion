@@ -1343,3 +1343,79 @@ body:has(.tree) main { padding: 0 !important; }
    servicio acompana al H2, mas chico y sin el margen de la tarjeta. */
 .servicio-icono--chico { width: 2.1rem; height: 2.1rem; margin-bottom: 0; flex: 0 0 auto; border-radius: .7rem; }
 .servicio-icono--chico svg { width: 1.1rem; height: 1.1rem; }
+
+/* ===========================================================================
+   NAVIDAD 2026 (16-11 al 26-12-2026): luces, gorro y nieve
+   ---------------------------------------------------------------------------
+   Todo cuelga de html.tema-navidad, que pone static/js/navidad.js SOLO dentro
+   de la ventana. Sin JS o fuera de fecha nada de esto aplica y el sitio se ve
+   como siempre. Es adorno: nada aca tapa un clic (pointer-events: none) ni
+   mueve el layout (todo es absolute o fixed).
+   Colores: el rojo es el unico color navideno; el resto sale del logo (azul
+   #2060E8, indigo #4840E0) y del celeste hielo, que en un sitio de aire
+   acondicionado es la nieve misma.
+   =========================================================================== */
+
+/* --- Luces bajo el menu ------------------------------------------------------
+   Cuelgan de la linea fina que ya tiene el menu (.site-nav::after), que hace de
+   cable. Una guirnalda hecha solo con degradados: cuatro ampolletas que se
+   repiten cada 44 px; la animacion corre los colores un lugar por paso, como
+   las luces "persecucion".
+   Van en un pseudo-elemento NUEVO (.container::after, absoluto respecto del
+   menu) y no en .site-nav::after: agrandar ese, que ya existia, movia su borde
+   y Chrome lo contaba como corrimiento de layout (CLS), medido el 17-11-2026.
+   Dentro del menu (z 1050) quedan debajo del menu desplegado del celular (z 1060). */
+html.tema-navidad .site-nav > .container::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 14px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 55%, #E3263F 0 2.7px, rgba(227, 38, 63, .35) 3.7px, transparent 6.8px),
+    radial-gradient(circle at 50% 55%, #2060E8 0 2.7px, rgba(32, 96, 232, .35) 3.7px, transparent 6.8px),
+    radial-gradient(circle at 50% 55%, #29B6F6 0 2.7px, rgba(41, 182, 246, .38) 3.7px, transparent 6.8px),
+    radial-gradient(circle at 50% 55%, #4840E0 0 2.7px, rgba(72, 64, 224, .35) 3.7px, transparent 6.8px);
+  background-size: 176px 14px;
+  background-position: 0 0, 44px 0, 88px 0, 132px 0;
+  background-repeat: repeat-x;
+  animation: navidad-luces 3s steps(4) infinite;
+}
+@keyframes navidad-luces {
+  to { background-position: 176px 0, 220px 0, 264px 0, 308px 0; }
+}
+
+/* --- Gorro sobre el aro del logo ----------------------------------------------
+   El aro del logo hace de cabeza: el gorro tapa su parte de arriba, inclinado.
+   El borde y el pompon llevan contorno celeste porque el menu es blanco y un
+   blanco sin contorno desaparecia. Las medidas salen del logo a 44 px de alto
+   (36 px en el celular, mas abajo). */
+html.tema-navidad .site-nav .navbar-brand { position: relative; }
+html.tema-navidad .site-nav .navbar-brand::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: -9px;
+  width: 34px;
+  height: 26px;
+  pointer-events: none;
+  transform: rotate(-10deg);
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M8 38C11 20 24 6 38 6c10 0 17 7 19 19l-6 2c-1-6-4-10-8-11 3 7 5 14 7 22z' fill='%23D7263D'/%3E%3Cpath d='M38 6c10 0 17 7 19 19l-6 2C50 18 45 10 38 6z' fill='%238E1020' opacity='.45'/%3E%3Crect x='3' y='33' width='50' height='12' rx='6' fill='%23F4F8FF' stroke='%239EC2FF' stroke-width='1.6'/%3E%3Ccircle cx='57' cy='30' r='5.5' fill='%23F4F8FF' stroke='%239EC2FF' stroke-width='1.6'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 1px 1.5px rgba(8, 16, 40, .28));
+}
+@media (max-width: 767.98px) {
+  html.tema-navidad .site-nav .navbar-brand::before { left: 1px; top: -8px; width: 28px; height: 21px; }
+}
+
+/* --- Nieve (el <canvas> que crea navidad.js) -----------------------------------
+   Encima del contenido para verse sobre el hero, pero debajo del menu (1050),
+   del menu del celular y su fondo (1060/1040) y del WhatsApp flotante (999).
+   Nunca recibe un toque. */
+.navidad-nieve { position: fixed; left: 0; top: 0; z-index: 15; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.tema-navidad .site-nav > .container::after { animation: none; }
+  .navidad-nieve { display: none; }
+}
