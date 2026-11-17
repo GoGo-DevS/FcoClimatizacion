@@ -1,6 +1,6 @@
 {% load static seo_extras %}
 <!doctype html>
-<html lang="es">
+<html lang="es"{% if navidad %} class="tema-navidad"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,6 +78,7 @@
 <body class="site-body">
 
 {% block nav %}
+{% if navidad %}{% include "core/_navidad_franja.html" %}{% endif %}
 <nav class="navbar navbar-expand-lg sticky-top site-nav">
   <div class="container">
     <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
@@ -118,6 +119,11 @@
       </ul>
     </div>
   </div>
+  {% comment %}
+    Navidad 2026: guirnalda de pino con esferas y luces bajo el menu. Absoluta
+    y sin recibir toques; solo existe dentro de la ventana (core/navidad.py).
+  {% endcomment %}
+  {% if navidad %}<div class="navidad-guirnalda" aria-hidden="true"></div>{% endif %}
 </nav>
 <div class="nav-overlay d-lg-none" id="navOverlay" aria-hidden="true"></div>
 {% endblock nav %}
@@ -185,11 +191,12 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{% static 'js/site.js' %}" defer></script>
 {% comment %}
-  Navidad 2026: luces, gorro y nieve. Se enciende sola el 16-11 y se apaga sola
-  el 26-12-2026 a las 23:59; sin JS no se ve nada. Para sacarla antes, borrar
-  esta linea. Ver static/js/navidad.js.
+  Navidad 2026 (16-11 al 26-12-2026, hora de Chile). La franja, la guirnalda
+  y el gorro los dibuja el servidor (core/navidad.py); este script solo agrega
+  la nieve que cae. Fuera de fecha no se carga. Para sacar la Navidad antes,
+  quitar "core.context_processors.navidad" de config/settings/base.py.
 {% endcomment %}
-<script src="{% static 'js/navidad.js' %}" defer></script>
+{% if navidad %}<script src="{% static 'js/navidad.js' %}" defer></script>{% endif %}
 {% block scripts %}{% endblock scripts %}
 </body>
 </html>

@@ -75,6 +75,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site_settings",
+                # Navidad 2026 (16-11 al 26-12): se apaga sola por fecha.
+                "core.context_processors.navidad",
             ],
         },
     },

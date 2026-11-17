@@ -2,6 +2,7 @@ import json
 
 from django.conf import settings
 
+from . import navidad as navidad_fechas
 from . import seo, zonas
 
 
@@ -30,3 +31,10 @@ def site_settings(request):
         "GA4_MEASUREMENT_ID": settings.GA4_MEASUREMENT_ID,
         "GOOGLE_SITE_VERIFICATION": settings.GOOGLE_SITE_VERIFICATION,
     }
+
+
+def navidad(request):
+    """True solo entre el 16-11 y el 26-12-2026 (hora de Chile). Con eso
+    base.html dibuja la franja de saludo, la guirnalda y el gorro, y carga la
+    nieve. Fuera de fecha la pagina sale como siempre. Ver core/navidad.py."""
+    return {"navidad": navidad_fechas.activa()}

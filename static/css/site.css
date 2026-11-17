@@ -1345,77 +1345,209 @@ body:has(.tree) main { padding: 0 !important; }
 .servicio-icono--chico svg { width: 1.1rem; height: 1.1rem; }
 
 /* ===========================================================================
-   NAVIDAD 2026 (16-11 al 26-12-2026): luces, gorro y nieve
+   NAVIDAD 2026 (16-11 al 26-12-2026): franja, guirnalda, nieve y gorros
    ---------------------------------------------------------------------------
-   Todo cuelga de html.tema-navidad, que pone static/js/navidad.js SOLO dentro
-   de la ventana. Sin JS o fuera de fecha nada de esto aplica y el sitio se ve
-   como siempre. Es adorno: nada aca tapa un clic (pointer-events: none) ni
-   mueve el layout (todo es absolute o fixed).
-   Colores: el rojo es el unico color navideno; el resto sale del logo (azul
-   #2060E8, indigo #4840E0) y del celeste hielo, que en un sitio de aire
-   acondicionado es la nieve misma.
+   v2 del 17-11: la v1 (luces de 8 px y puntitos de nieve) "ni se notaba".
+   Todo cuelga de html.tema-navidad, que pone el SERVIDOR solo dentro de la
+   ventana (core/navidad.py): viene en el HTML desde el primer pintado, asi
+   que nada de esto corre el contenido despues, y fuera de fecha el sitio se
+   ve como siempre sin tocar un archivo.
+   Lo FIJO (franja, guirnalda, esferas, nieve acumulada, gorros, mono) se ve
+   tambien con "reducir movimiento". Lo ANIMADO (titileo y nieve que cae) se
+   apaga con reducir movimiento (al final del bloque).
+   Nada decorativo recibe toques: pointer-events: none en todo.
+   Colores: los del logo (azul #2060E8, indigo #4840E0), rojo navideno y
+   celeste hielo, que en un sitio de aire acondicionado es la nieve misma.
    =========================================================================== */
+html.tema-navidad {
+  /* Gorro: SVG en linea sin url() internas (el manifiesto de estaticos de
+     Django reescribe los url() del CSS y se tropezaria con ellas). */
+  --navidad-gorro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 68 50'%3E%3Cpath d='M10 39C12 21 25 6 40 6c10 0 17 7 19 19l-6 2c-1-6-4-10-8-11 3 7 5 14 7 23z' fill='%23D7263D'/%3E%3Cpath d='M40 6c10 0 17 7 19 19l-6 2C52 18 47 10 40 6z' fill='%238E1020' opacity='.4'/%3E%3Cpath d='M17 34C19 23 26 14 35 10' stroke='%23FF7584' stroke-width='2.2' stroke-linecap='round' fill='none' opacity='.55'/%3E%3Cg fill='%23A9C1E8'%3E%3Ccircle cx='6' cy='41' r='6.9'/%3E%3Ccircle cx='13.5' cy='41' r='6.9'/%3E%3Ccircle cx='21' cy='41' r='6.9'/%3E%3Ccircle cx='28.5' cy='41' r='6.9'/%3E%3Ccircle cx='36' cy='41' r='6.9'/%3E%3Ccircle cx='43.5' cy='41' r='6.9'/%3E%3Ccircle cx='51' cy='41' r='6.9'/%3E%3Ccircle cx='59.5' cy='29' r='6.9'/%3E%3C/g%3E%3Cg fill='%23F8FBFF'%3E%3Ccircle cx='6' cy='41' r='6'/%3E%3Ccircle cx='13.5' cy='41' r='6'/%3E%3Ccircle cx='21' cy='41' r='6'/%3E%3Ccircle cx='28.5' cy='41' r='6'/%3E%3Ccircle cx='36' cy='41' r='6'/%3E%3Ccircle cx='43.5' cy='41' r='6'/%3E%3Ccircle cx='51' cy='41' r='6'/%3E%3Ccircle cx='59.5' cy='29' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
 
-/* --- Luces bajo el menu ------------------------------------------------------
-   Cuelgan de la linea fina que ya tiene el menu (.site-nav::after), que hace de
-   cable. Una guirnalda hecha solo con degradados: cuatro ampolletas que se
-   repiten cada 44 px; la animacion corre los colores un lugar por paso, como
-   las luces "persecucion".
-   Van en un pseudo-elemento NUEVO (.container::after, absoluto respecto del
-   menu) y no en .site-nav::after: agrandar ese, que ya existia, movia su borde
-   y Chrome lo contaba como corrimiento de layout (CLS), medido el 17-11-2026.
-   Dentro del menu (z 1050) quedan debajo del menu desplegado del celular (z 1060). */
-html.tema-navidad .site-nav > .container::after {
+/* --- 1. Franja de saludo (templates/core/_navidad_franja.html) --------------
+   Una linea, altura moderada. Cielo de noche con estrellas en los colores del
+   logo, borde de baston de caramelo arriba y nieve acumulada abajo, sobre el
+   menu. Reemplaza la linea azul que el menu tenia arriba. */
+html.tema-navidad .navidad-franja {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: 8px 12px 12px;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .9) 0 1px, transparent 1.7px) 0 0 / 97px 46px,
+    radial-gradient(circle, rgba(127, 178, 255, .85) 0 1.1px, transparent 1.8px) 31px 14px / 131px 46px,
+    radial-gradient(circle, rgba(255, 255, 255, .7) 0 .8px, transparent 1.4px) 63px 25px / 59px 46px,
+    linear-gradient(90deg, #081028 0%, #132a7a 30%, #2b2596 50%, #132a7a 70%, #081028 100%);
+  color: #D6E6FF;
+}
+html.tema-navidad .navidad-franja::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -10px;
-  height: 14px;
+  left: 0; right: 0; top: 0;
+  height: 4px;
   pointer-events: none;
-  background-image:
-    radial-gradient(circle at 50% 55%, #E3263F 0 2.7px, rgba(227, 38, 63, .35) 3.7px, transparent 6.8px),
-    radial-gradient(circle at 50% 55%, #2060E8 0 2.7px, rgba(32, 96, 232, .35) 3.7px, transparent 6.8px),
-    radial-gradient(circle at 50% 55%, #29B6F6 0 2.7px, rgba(41, 182, 246, .38) 3.7px, transparent 6.8px),
-    radial-gradient(circle at 50% 55%, #4840E0 0 2.7px, rgba(72, 64, 224, .35) 3.7px, transparent 6.8px);
-  background-size: 176px 14px;
-  background-position: 0 0, 44px 0, 88px 0, 132px 0;
-  background-repeat: repeat-x;
-  animation: navidad-luces 3s steps(4) infinite;
+  background: repeating-linear-gradient(135deg, #E3263F 0 7px, #fff 7px 14px);
 }
-@keyframes navidad-luces {
-  to { background-position: 176px 0, 220px 0, 264px 0, 308px 0; }
+/* Nieve acumulada sobre el menu: ondas blancas que suben desde el borde. */
+html.tema-navidad .navidad-franja::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 12px;
+  pointer-events: none;
+  background: repeat-x 0 100% / 120px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M0 12V7.5C8 4 15 7 23 5.5 31 4 37 1.5 46 3.5 55 5.5 61 8.5 71 6 80 3.5 88 1.5 97 3.5 106 5.5 113 8 120 7.5V12z' fill='%23F8FBFF'/%3E%3C/svg%3E");
 }
+html.tema-navidad .navidad-franja__texto {
+  margin: 0;
+  position: relative;
+  font-size: .98rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+html.tema-navidad .navidad-franja__texto strong {
+  color: #fff;
+  font-weight: 800;
+  margin-right: .12em;
+  text-shadow: 0 0 12px rgba(255, 77, 97, .75);
+}
+html.tema-navidad .navidad-franja__ramita { flex: 0 0 auto; width: 44px; height: 26px; position: relative; }
 
-/* --- Gorro sobre el aro del logo ----------------------------------------------
-   El aro del logo hace de cabeza: el gorro tapa su parte de arriba, inclinado.
-   El borde y el pompon llevan contorno celeste porque el menu es blanco y un
-   blanco sin contorno desaparecia. Las medidas salen del logo a 44 px de alto
-   (36 px en el celular, mas abajo). */
+/* El menu tenia una linea azul arriba y otra abajo: arriba ahora esta la
+   franja y abajo la guirnalda. */
+html.tema-navidad .site-nav::before,
+html.tema-navidad .site-nav::after { display: none; }
+
+/* --- 2. Guirnalda de pino bajo el menu (base.html, .navidad-guirnalda) -----
+   Agujas en tres verdes, nieve sobre las ramas y esferas colgando: un tramo
+   SVG de 360 px que se repite (static/img/navidad/guirnalda.svg). Las luces
+   van en ::before y ::after para que titilen a destiempo. Dentro del menu
+   (z 1050): debajo del menu desplegado del celular (z 1060). */
+html.tema-navidad .navidad-guirnalda {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(100% - 10px);
+  height: 70px;
+  pointer-events: none;
+  background: url("../img/navidad/guirnalda.svg") repeat-x 0 0 / 360px 70px;
+}
+html.tema-navidad .navidad-guirnalda::before,
+html.tema-navidad .navidad-guirnalda::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 180px 70px;
+  background-repeat: repeat-x;
+  animation: navidad-titila 1.8s ease-in-out infinite;
+  will-change: opacity;
+}
+html.tema-navidad .navidad-guirnalda::before {
+  background-image:
+    radial-gradient(5px 7px at 24px 20px, #fff 0 20%, #FF4357 38% 74%, transparent 100%),
+    radial-gradient(circle at 24px 20px, rgba(255, 67, 87, .75) 0, rgba(255, 67, 87, .3) 8px, transparent 18px),
+    radial-gradient(5px 7px at 114px 20px, #fff 0 20%, #6FD3FF 38% 74%, transparent 100%),
+    radial-gradient(circle at 114px 20px, rgba(111, 211, 255, .8) 0, rgba(111, 211, 255, .32) 8px, transparent 18px);
+}
+html.tema-navidad .navidad-guirnalda::after {
+  animation-delay: -.9s;
+  background-image:
+    radial-gradient(5px 7px at 69px 20px, #fff 0 20%, #3D7BFF 38% 74%, transparent 100%),
+    radial-gradient(circle at 69px 20px, rgba(61, 123, 255, .75) 0, rgba(61, 123, 255, .3) 8px, transparent 18px),
+    radial-gradient(5px 7px at 159px 20px, #fff 0 20%, #8C82FF 38% 74%, transparent 100%),
+    radial-gradient(circle at 159px 20px, rgba(140, 130, 255, .75) 0, rgba(140, 130, 255, .3) 8px, transparent 18px);
+}
+@keyframes navidad-titila {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .3; }
+}
+/* Las esferas cuelgan hasta 52 px bajo el menu: el contenido baja 20 px
+   desde el primer pintado (no es un corrimiento: el servidor ya lo manda asi). */
+html.tema-navidad .site-nav ~ main.py-4 { padding-top: calc(1.5rem + 20px) !important; }
+
+/* --- 3. Gorro sobre el aro del logo ------------------------------------------
+   Mas grande que en la v1 (34 -> 52 px). El aro hace de cabeza; el gorro
+   sube hacia la franja y no llega a la palabra FCO. */
 html.tema-navidad .site-nav .navbar-brand { position: relative; }
 html.tema-navidad .site-nav .navbar-brand::before {
   content: "";
   position: absolute;
-  left: 2px;
-  top: -9px;
-  width: 34px;
-  height: 26px;
+  left: -6px;
+  top: -22px;
+  width: 52px;
+  height: 39px;
+  z-index: 1;
   pointer-events: none;
-  transform: rotate(-10deg);
-  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M8 38C11 20 24 6 38 6c10 0 17 7 19 19l-6 2c-1-6-4-10-8-11 3 7 5 14 7 22z' fill='%23D7263D'/%3E%3Cpath d='M38 6c10 0 17 7 19 19l-6 2C50 18 45 10 38 6z' fill='%238E1020' opacity='.45'/%3E%3Crect x='3' y='33' width='50' height='12' rx='6' fill='%23F4F8FF' stroke='%239EC2FF' stroke-width='1.6'/%3E%3Ccircle cx='57' cy='30' r='5.5' fill='%23F4F8FF' stroke='%239EC2FF' stroke-width='1.6'/%3E%3C/svg%3E");
-  filter: drop-shadow(0 1px 1.5px rgba(8, 16, 40, .28));
-}
-@media (max-width: 767.98px) {
-  html.tema-navidad .site-nav .navbar-brand::before { left: 1px; top: -8px; width: 28px; height: 21px; }
+  transform: rotate(-11deg);
+  background: no-repeat center / contain var(--navidad-gorro);
+  filter: drop-shadow(0 2px 2px rgba(8, 16, 40, .3));
 }
 
-/* --- Nieve (el <canvas> que crea navidad.js) -----------------------------------
+/* --- 4. Toques: mono en el boton principal y gorrito en el WhatsApp -------- */
+html.tema-navidad .hero-botones .btn-success { position: relative; }
+html.tema-navidad .hero-botones .btn-success::before {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: -14px;
+  width: 38px;
+  height: 27px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M18 13l-7 13 4-1 2 3 4-13z' fill='%23C81A33'/%3E%3Cpath d='M22 13l7 13-4-1-2 3-4-13z' fill='%23C81A33'/%3E%3Cpath d='M20 12C11 1 2 3 3 10c1 7 10 7 17 2z' fill='%23E3263F'/%3E%3Cpath d='M20 12C29 1 38 3 37 10c-1 7-10 7-17 2z' fill='%23E3263F'/%3E%3Cpath d='M20 12C13 5 7 5 7 9c0 3 6 4 13 3z' fill='%23A8122A' opacity='.45'/%3E%3Cpath d='M20 12c7-7 13-7 13-3 0 3-6 4-13 3z' fill='%23A8122A' opacity='.45'/%3E%3Cpath d='M7 7c3-2 7-1 10 3M33 7c-3-2-7-1-10 3' stroke='%23FF8A96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3Crect x='16.5' y='8.5' width='7' height='7' rx='2.5' fill='%23B5152C'/%3E%3C/svg%3E");
+}
+html.tema-navidad .wa-float::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: -18px;
+  width: 38px;
+  height: 28px;
+  pointer-events: none;
+  transform: rotate(-18deg);
+  background: no-repeat center / contain var(--navidad-gorro);
+  filter: drop-shadow(0 2px 2px rgba(8, 16, 40, .3));
+}
+
+/* --- 5. Nieve que cae (el <canvas> que crea static/js/navidad.js) ----------
    Encima del contenido para verse sobre el hero, pero debajo del menu (1050),
-   del menu del celular y su fondo (1060/1040) y del WhatsApp flotante (999).
-   Nunca recibe un toque. */
+   del menu del celular y su fondo (1060/1040) y del WhatsApp flotante (999). */
 .navidad-nieve { position: fixed; left: 0; top: 0; z-index: 15; pointer-events: none; }
 
+/* --- PC: la franja algo mas alta y, en pantallas grandes, la guirnalda un
+   25% mas grande (medina4x4.cl en 1920 px fue donde la v1 "ni se notaba").
+   La guirnalda se agranda con transform, que no mueve el layout; el
+   contenido baja un poco mas para que las esferas no lo tapen. */
+@media (min-width: 992px) {
+  html.tema-navidad .navidad-franja { gap: .8rem; padding: 8px 16px 12px; }
+  html.tema-navidad .navidad-franja__texto { font-size: 1.08rem; }
+  html.tema-navidad .navidad-franja__ramita { width: 47px; height: 28px; }
+}
+@media (min-width: 1400px) {
+  html.tema-navidad .navidad-guirnalda { right: auto; width: 80%; transform: scale(1.25); transform-origin: 0 0; }
+  html.tema-navidad .site-nav ~ main.py-4 { padding-top: calc(1.5rem + 34px) !important; }
+}
+
+/* --- Celular ------------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+  html.tema-navidad .site-nav .navbar-brand::before { left: -5px; top: -18px; width: 43px; height: 32px; }
+}
+@media (max-width: 575.98px) {
+  html.tema-navidad .navidad-franja { gap: .35rem; padding: 7px 8px 11px; }
+  html.tema-navidad .navidad-franja__texto { font-size: .8rem; }
+  html.tema-navidad .navidad-franja__ramita { width: 30px; height: 18px; }
+}
+@media (max-width: 359.98px) {
+  html.tema-navidad .navidad-franja__ramita { display: none; }
+}
+
+/* --- Reducir movimiento: se va lo animado, lo fijo se queda ------------------ */
 @media (prefers-reduced-motion: reduce) {
-  html.tema-navidad .site-nav > .container::after { animation: none; }
+  html.tema-navidad .navidad-guirnalda::before,
+  html.tema-navidad .navidad-guirnalda::after { animation: none; opacity: 1; }
   .navidad-nieve { display: none; }
 }
