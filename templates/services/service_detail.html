@@ -16,11 +16,12 @@
       <p class="lead-corto text-secondary">{{ s.bajada }}</p>
 
       <div class="d-flex flex-wrap gap-2 my-3">
-        <a class="btn btn-success btn-press" target="_blank" rel="noopener"
+        {% comment %}01-12-2026: data-cta solo donde el servicio declara uno (carga de gas): GA4 lo separa del resto.{% endcomment %}
+        <a class="btn btn-success btn-press" target="_blank" rel="noopener"{% if s.cta %} data-cta="{{ s.cta }}"{% endif %}
            href="https://wa.me/{{ WHATSAPP_PHONE_CLEAN }}?text=Hola,%20quiero%20cotizar:%20{{ s.nombre|urlencode }}">
           Cotizar por WhatsApp
         </a>
-        <a class="btn btn-outline-primary btn-press" href="tel:{{ WHATSAPP_PHONE }}">Llamar</a>
+        <a class="btn btn-outline-primary btn-press"{% if s.cta %} data-cta="{{ s.cta }}"{% endif %} href="tel:{{ WHATSAPP_PHONE }}">Llamar</a>
       </div>
 
       <h2 class="h5 fw-bold mt-4 mb-2">{{ s.titulo_incluye|default:"Qué incluye" }}</h2>
@@ -66,7 +67,7 @@
     <div class="col-lg-5">
       <figure class="figura-servicio mb-3">
         <img src="{% static 'img/trabajos/'|add:imagen %}" width="1000" height="750"
-             alt="{{ s.nombre }} realizada por FCO Climatización" loading="lazy" decoding="async">
+             alt="{% if s.imagen_alt %}{{ s.imagen_alt }}{% else %}{{ s.nombre }} realizada por FCO Climatización{% endif %}" loading="lazy" decoding="async">
       </figure>
       <aside class="panel-lateral">
         <h2 class="h6 fw-bold mb-2">Cómo trabajamos</h2>

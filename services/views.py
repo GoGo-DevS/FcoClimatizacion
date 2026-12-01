@@ -15,6 +15,9 @@ IMAGEN_POR_SERVICIO = {
     "mantencion-aire-acondicionado": "mantencion-limpieza.webp",
     "reparacion-aire-acondicionado": "medicion-temperatura.webp",
     "venta-equipos-climatizacion": "unidad-exterior.webp",
+    # 01-12-2026: no hay foto de una carga de gas; la de la medicion es de un
+    # diagnostico y su alt lo dice (catalogo, "imagen_alt").
+    "carga-de-gas-aire-acondicionado": "medicion-temperatura.webp",
 }
 
 

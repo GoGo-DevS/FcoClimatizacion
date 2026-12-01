@@ -146,6 +146,18 @@
         llega a la temperatura que quieres. Si queda muy grande, se enciende y se
         apaga a cada rato. Por eso conviene tener la cifra antes de comprar.
       </p>
+      {% comment %}
+        01-12-2026: quien llega a la guia con un equipo que YA enfriaba y ahora
+        enfria menos no tiene un problema de BTU. Lo que dice sale de la pagina
+        de reparacion (filtro sucio, falta de gas = fuga), sin cifras nuevas.
+      {% endcomment %}
+      <p>
+        ¿Tu equipo ya está instalado y enfría menos que antes? Ahí el problema no
+        suele ser la capacidad: lo más común es un filtro sucio, que se resuelve con
+        una <a href="{% url 'services:detail' 'mantencion-aire-acondicionado' %}">mantención</a>,
+        o que le falte gas. Si le falta, tiene una fuga: mira
+        <a href="{% url 'services:detail' 'carga-de-gas-aire-acondicionado' %}">cómo es la carga de gas</a>.
+      </p>
 
       <h2 class="h4 fw-bold mt-4 mb-2">Si ya sabes cuántos BTU necesitas</h2>
       <p>Con la capacidad clara, lo que sigue es el equipo y su instalación:</p>

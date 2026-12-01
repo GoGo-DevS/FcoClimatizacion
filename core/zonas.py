@@ -204,7 +204,9 @@ ZONAS = [
                 ],
             },
             {
-                "slug": "reparacion-aire-acondicionado",
+                # 01-12-2026: la carga de gas tiene su pagina; el bloque la enlaza
+                # (y lleva su icono). El texto del bloque no cambia.
+                "slug": "carga-de-gas-aire-acondicionado",
                 "titulo": "Recarga de gas de aire acondicionado en Maipú",
                 "parrafos": [
                     "Un split trabaja con el gas en un circuito cerrado y no lo consume "
@@ -218,8 +220,8 @@ ZONAS = [
                     "taller automotriz.",
                 ],
                 "enlaces": [
-                    ("Ver la reparación y la carga de gas",
-                     "/servicios/reparacion-aire-acondicionado/"),
+                    ("Cómo es la carga de gas", "/servicios/carga-de-gas-aire-acondicionado/"),
+                    ("Ver la reparación", "/servicios/reparacion-aire-acondicionado/"),
                 ],
             },
         ],

@@ -278,6 +278,10 @@ SERVICIOS = [
                 ],
                 "enlaces": [
                     ("Ver qué incluye la mantención", "/servicios/mantencion-aire-acondicionado/"),
+                    # 01-12-2026: la carga de gas tiene su pagina; esta seccion y la
+                    # pregunta "¿Hacen recarga de gas?" quedan, y enlazan alla.
+                    ("Qué hacer si a tu split le falta gas",
+                     "/servicios/carga-de-gas-aire-acondicionado/"),
                     ("Calcular la capacidad que necesitas", "/#capacidad"),
                 ],
             },
@@ -343,6 +347,114 @@ SERVICIOS = [
         ],
         "relacionados": ["instalacion-aire-acondicionado", "mantencion-aire-acondicionado"],
     },
+    {
+        # 01-12-2026 (tanda SEO semanal). HIPOTESIS DE DEMANDA, no demanda medida:
+        # el autocompletado de Google (Chile) trae "carga de gas aire
+        # acondicionado" con muchas variantes (split, precio, casa, cerca de mi,
+        # "recarga aire acondicionado maipu"), sin volumen conocido, y Search
+        # Console no muestra ninguna impresion del sitio para esas busquedas.
+        # Hasta hoy la carga de gas vivia como una pregunta de reparacion y un
+        # bloque de Maipu.
+        #
+        # REGLA: solo lo que el sitio ya publica. Que la carga de gas va con el
+        # diagnostico ("revision de presiones y carga de gas cuando corresponde",
+        # reparacion), que un split no gasta gas y si falta hay una fuga
+        # (reparacion y Maipu), "en equipos split" (FAQ de Maipu), que el auto lo
+        # hace un taller automotriz (Maipu) y como se cobra la visita
+        # (reparacion). NO se publican, hasta que Francisco los confirme: que
+        # gases trabaja (R32, R410A...), como busca la fuga, cuanto cobra la
+        # visita y si atiende equipos de ventana. Sin precio. La seccion de
+        # senales (hielo, mas rato encendido) es general del oficio, como las
+        # fallas de la pagina de reparacion: no promete nada de la empresa.
+        "slug": "carga-de-gas-aire-acondicionado",
+        "icono": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 13l3.4-3.4M8.2 17.6h7.6M12 3.2v2.3"/></svg>',
+        "nombre": "Carga de gas de aire acondicionado",
+        "titulo_seo": "Carga de gas de aire acondicionado split en Pudahuel | FCO",
+        "meta": (
+            "¿Tu split enfría poco? La carga de gas va después del diagnóstico del "
+            "equipo en terreno. Ciudad de los Valles, Pudahuel y Maipú. Con factura "
+            "y garantía."
+        ),
+        "encabezado": "Carga de gas de aire acondicionado split en Ciudad de los Valles y Pudahuel",
+        "bajada": (
+            "Si tu split enfría menos que antes y crees que le falta gas, primero se "
+            "revisa el equipo. La carga de gas va después del diagnóstico, no en vez "
+            "de él."
+        ),
+        "titulo_incluye": "Qué incluye la visita",
+        "incluye": [
+            "Diagnóstico del equipo en terreno",
+            "Revisión de filtros, que sucios también hacen que el equipo enfríe menos",
+            "Revisión de presiones y carga de gas cuando corresponde",
+            "Informe de lo encontrado antes de reparar",
+            "Factura y garantía del trabajo realizado",
+        ],
+        "para_quien": [
+            "Equipos split que enfrían menos que antes",
+            "Quien cree que a su equipo le falta gas y quiere saber por qué",
+            "Casas, departamentos, oficinas y locales",
+        ],
+        "preguntas": [
+            ("¿Cuánto cuesta la carga de gas de un aire acondicionado?",
+             "Depende de lo que muestre el diagnóstico, por eso se cotiza después de "
+             "revisar el equipo. Antes de ir te decimos cómo se cobra la visita, para "
+             "que no haya sorpresas."),
+            ("¿Pueden cargarle gas al equipo sin revisarlo?",
+             "La carga va después del diagnóstico. Si al equipo le falta gas es porque "
+             "tiene una fuga, y cargarlo sin repararla es pagar por un gas que se va a "
+             "volver a escapar."),
+            ("¿Qué datos les mando para cotizar?",
+             "La marca del equipo, qué hace (enfría poco, no enfría o muestra un código "
+             "en la pantalla) y tu comuna. Con eso llegamos a la visita sabiendo qué "
+             "buscar."),
+            ("¿Hacen carga de gas al aire acondicionado del auto?",
+             "No. Trabajamos con equipos split de casas, departamentos, oficinas y "
+             "locales. La recarga del aire acondicionado del auto la hace un taller "
+             "automotriz."),
+        ],
+        "secciones": [
+            {
+                "titulo": "Cómo saber si a tu split le falta gas",
+                "parrafos": [
+                    "Estas señales hacen pensar en falta de gas:",
+                ],
+                "puntos": [
+                    "Enfría menos que antes, aunque el filtro esté limpio",
+                    "Se forma hielo o escarcha en la cañería o en la unidad interior",
+                    "Funciona más rato que antes para llegar a la misma temperatura",
+                ],
+                "cierre": (
+                    "Ninguna lo confirma por sí sola: un filtro sucio o la unidad "
+                    "exterior tapada de polvo u hojas producen lo mismo, y eso se "
+                    "resuelve con una mantención. Por eso se revisa el equipo antes de "
+                    "cargar."
+                ),
+                "enlaces": [
+                    ("Ver qué incluye la mantención", "/servicios/mantencion-aire-acondicionado/"),
+                ],
+            },
+            {
+                "titulo": "Por qué no basta con cargar el gas",
+                "parrafos": [
+                    "Un split trabaja con el gas en un circuito cerrado y no lo gasta con "
+                    "el uso. Si le falta, es porque tiene una fuga, y recargarlo sin "
+                    "repararla solo hace que el gas se vuelva a perder.",
+                    "Por eso la carga de gas va después del diagnóstico, no en vez de él: "
+                    "primero se te dice qué tiene el equipo y recién ahí se cotiza.",
+                ],
+                "enlaces": [
+                    ("Cómo trabajamos una reparación", "/servicios/reparacion-aire-acondicionado/"),
+                ],
+            },
+        ],
+        # El boton de WhatsApp de esta pagina se mide aparte en GA4
+        # (contacto_whatsapp con cta=carga_gas, ver medicion-contactos.js).
+        "cta": "carga_gas",
+        # La foto es de un diagnostico (temperatura del aire), no de una carga de
+        # gas: el texto alternativo dice lo que muestra.
+        "imagen_alt": "Técnico de FCO Climatización midiendo con un termómetro la temperatura del aire de un split",
+        "relacionados": ["reparacion-aire-acondicionado", "mantencion-aire-acondicionado"],
+    },
 ]
 
 # Como se pregunta por la zona en cada servicio.
@@ -351,6 +463,7 @@ _ACCION = {
     "mantencion-aire-acondicionado": "¿Hacen mantención de aire acondicionado en",
     "reparacion-aire-acondicionado": "¿Reparan aire acondicionado en",
     "venta-equipos-climatizacion": "¿Venden e instalan aire acondicionado en",
+    "carga-de-gas-aire-acondicionado": "¿Hacen carga de gas de aire acondicionado en",
 }
 
 
